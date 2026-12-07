@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Мои Заметки</title>
+    <style>
+      body {
+        font-family: sans-serif;
+        max-width: 600px;
+        margin: 40px auto;
+        background-color: #f4f4f9;
+      }
+      h1 {
+        color: #333;
+      }
+      .form-container {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+      }
+      input,
+      textarea {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-sizing: border-box;
+      }
+      button {
+        background-color: #28a745;
+        color: white;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+      }
+      button:hover {
+        background-color: #218838;
+      }
+      .note {
+        background: white;
+        padding: 15px;
+        margin-bottom: 10px;
+        border-left: 5px solid #007bff;
+        border-radius: 4px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      .note h3 {
+        margin-top: 0;
+        color: #007bff;
+      }
+      .note p {
+        margin-bottom: 0;
+        color: #555;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>📝 Мои Заметки</h1>
+
+    <!-- Форма для создания заметки -->
+    <div class="form-container">
+      <input type="text" id="noteTitle" placeholder="Заголовок заметки" />
+      <textarea
+        id="noteContent"
+        rows="3"
+        placeholder="Текст заметки..."
+      ></textarea>
+      <button onclick="addNote()">Добавить заметку</button>
+    </div>
+
+    <!-- Здесь будут отображаться заметки -->
+    <div id="notesList">
+      <!-- Заметки будут вставляться сюда с помощью JS -->
+    </div>
+
+    <script>
+      // Этот код выполняется при загрузке страницы
+      document.addEventListener("DOMContentLoaded", function () {
+        loadNotes();
+      });
+
+      // Функция для загрузки всех заметок (GET)
+      function loadNotes() {
+        fetch("/api/notes")
+          .then((response) => response.json())
+          .then((notes) => {
+            const list = document.getElementById("notesList");
+            list.innerHTML = ""; // Очищаем текущий список
+
+            notes.forEach((note) => {
+              // Создаем карточку для каждой заметки
+              const noteDiv = document.createElement("div");
+              noteDiv.className = "note";
+              noteDiv.innerHTML = `
+                            <h3>${note.title}</h3>
+                            <p>${note.content}</p>
+                            <small style="color: #aaa;">ID: ${note.id}</small>
+                        `;
+              list.appendChild(noteDiv);
+            });
+          });
+      }
+
+      // Функция для отправки новой заметки на сервер (POST)
+      function addNote() {
+        const title = document.getElementById("noteTitle").value;
+        const content = document.getElementById("noteContent").value;
+
+        if (!title || !content) {
+          alert("Заполните заголовок и текст!");
+          return;
+        }
+
+        // Отправляем запрос на наш Spring Boot API
+        fetch("/api/notes", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ title: title, content: content }),
+        }).then((response) => {
+          if (response.ok) {
+            // Очищаем поля ввода
+            document.getElementById("noteTitle").value = "";
+            document.getElementById("noteContent").value = "";
+            // Перезагружаем список заметок
+            loadNotes();
+          } else {
+            alert("Ошибка при сохранении!");
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
